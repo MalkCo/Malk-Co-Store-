@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product — Deal Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F8F5;--card:#fff;--ink:#172326;--mute:#5E6E71;--line:#DCE5DF;--pri:#0B5D3B;--pri-ink:#fff;--deal:#E3B341;--off:#C2410C}
+*{box-sizing:border-box}
+:root{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;line-height:1.6;padding-bottom:84px}
+a{color:var(--pri)}
+.top{background:var(--pri);padding:14px 16px}.top a{color:var(--pri-ink);font-weight:800;text-decoration:none;font-size:1.1rem}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}
+.crumb{font-size:.85rem;color:var(--mute);padding:14px 0}
+.main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px}
+@media(max-width:800px){.main{grid-template-columns:1fr}}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;aspect-ratio:1;display:flex}
+.stage img,.stage video{width:100%;height:100%;object-fit:contain}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 0}
+.thumbs button{flex:none;width:68px;height:68px;padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);cursor:pointer;color:var(--ink);font:inherit;font-size:.75rem}
+.thumbs button[aria-current=true]{border-color:var(--pri)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+h1{font-size:clamp(1.2rem,3vw,1.6rem);line-height:1.35;margin:0 0 10px}
+.stats{color:var(--mute);display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.price{font-size:2rem;font-weight:800}.old{color:var(--mute);text-decoration:line-through;font-size:1.05rem;font-weight:400;margin-inline-start:8px}
+.off{color:var(--off);font-weight:800;margin-inline-start:10px;font-size:1.1rem}
+.buy{display:block;text-align:center;background:var(--pri);color:var(--pri-ink);text-decoration:none;font-weight:800;padding:14px;border-radius:12px;font-size:1.05rem;margin:16px 0}
+.buy:focus-visible,.buy:hover{outline:3px solid var(--deal);outline-offset:2px}
+.trust{list-style:none;padding:0;margin:0;display:grid;gap:6px;color:var(--mute);font-size:.92rem}
+h2{font-size:1.15rem;margin:36px 0 12px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:start;padding:11px 14px;border-bottom:1px solid var(--line);font-size:.95rem}
+th{width:38%;color:var(--mute);font-weight:500}tr:last-child th,tr:last-child td{border-bottom:0}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.rel a{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;color:var(--ink);text-decoration:none;font-size:.85rem}
+.rel img{width:100%;aspect-ratio:1;object-fit:cover}.rel div{padding:8px 10px}
+.bar{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:14px;justify-content:space-between}
+.bar .buy{margin:0;padding:11px 22px;flex:none}
+@media(min-width:801px){.bar{display:none}body{padding-bottom:20px}}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 16px;color:var(--mute);font-size:.85rem;text-align:center}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><a href="index.html">Deal Shop</a></div></div>
+<main class="wrap" id="app"><p style="padding:60px 0;color:var(--mute)">Loading…</p></main>
+<footer>This site participates in the AliExpress affiliate program: we may earn a commission when you buy through our links, at no extra cost to you. Prices are in USD and may change. Checkout, payment and shipping are handled by AliExpress.</footer>
+<script>
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>parseFloat(String(v||"").replace(/[^\d.]/g,""))||0;
+const id=new URLSearchParams(location.search).get("id");
+Promise.all([fetch("products.json").then(r=>r.json()),fetch("details.json").then(r=>r.json()).catch(()=>({}))]).then(([D,X])=>{
+  const p=D.products.find(x=>x.id===id),app=document.getElementById("app");
+  if(!p){app.innerHTML='<p style="padding:60px 0">Product not found. <a href="index.html">Back to the shop</a></p>';return}
+  const d=X[id]||{},cat=D.categories.find(c=>c.id===p.cat);
+  const imgs=[p.img,...(d.images||[])].filter((v,i,a)=>v&&a.indexOf(v)===i);
+  document.title=p.title.slice(0,60)+" — Deal Shop";
+  const disc=num(p.discount);
+  const rows=[["Category",[d.cat1,d.cat2].filter(Boolean).join(" › ")||cat?.name],["Customer rating",p.rating?p.rating+" positive":""],["Orders",num(p.sold).toLocaleString("en")+" sold"],["Price","$"+p.price],["Original price",p.old&&p.old!==p.price?"$"+p.old:""],["Discount",disc?disc+"%":""],["Item ID",p.id],...Object.entries(d.specs||{})].filter(r=>r[1]);
+  const rel=D.products.filter(x=>x.cat===p.cat&&x.id!==p.id).slice(0,6);
+  app.innerHTML=`<div class="crumb"><a href="index.html">Shop</a> › ${esc(cat?.name||"")}</div>
+  <div class="main"><section><div class="stage" id="stage"></div><div class="thumbs" id="thumbs"></div></section>
+  <section><h1>${esc(p.title)}</h1>
+  <div class="stats"><span>⭐ ${esc(p.rating||"-")} positive</span><span>${num(p.sold).toLocaleString("en")} sold</span></div>
+  <div class="price">$${esc(p.price)}${p.old&&p.old!==p.price?`<span class="old">$${esc(p.old)}</span>`:""}${disc?`<span class="off">-${disc}%</span>`:""}</div>
+  <a class="buy" href="${esc(p.url)}" target="_blank" rel="sponsored noopener">Buy on AliExpress</a>
+  <ul class="trust"><li>Checkout and payment are handled securely by AliExpress.</li><li>Buyer protection and return terms are shown on the AliExpress page.</li><li>Final price and shipping to your country appear at checkout.</li></ul></section></div>
+  <h2>Product details</h2><table>${rows.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join("")}</table>
+  ${rel.length?`<h2>More in ${esc(cat?.name||"this category")}</h2><div class="rel">${rel.map(x=>`<a href="product.html?id=${esc(x.id)}"><img loading="lazy" src="${esc(x.img)}" alt=""><div>${esc(x.title.slice(0,60))}<br><b>$${esc(x.price)}</b></div></a>`).join("")}</div>`:""}
+  <div class="bar"><div><b style="font-size:1.2rem">$${esc(p.price)}</b></div><a class="buy" href="${esc(p.url)}" target="_blank" rel="sponsored noopener">Buy on AliExpress</a></div>`;
+  const items=imgs.map(s=>({t:"img",s}));if(d.video)items.push({t:"vid",s:d.video});
+  const show=i=>{const it=items[i];document.getElementById("stage").innerHTML=it.t==="vid"?`<video controls playsinline src="${esc(it.s)}"></video>`:`<img src="${esc(it.s)}" alt="${esc(p.title)}">`;
+    [...document.querySelectorAll("#thumbs button")].forEach((b,j)=>b.setAttribute("aria-current",j===i))};
+  document.getElementById("thumbs").innerHTML=items.map((it,i)=>`<button data-i="${i}" aria-label="Media ${i+1}">${it.t==="vid"?"▶ Video":`<img src="${esc(it.s)}" alt="">`}</button>`).join("");
+  document.getElementById("thumbs").onclick=e=>{const b=e.target.closest("button");if(b)show(+b.dataset.i)};
+  show(0);
+}).catch(()=>{document.getElementById("app").innerHTML='<p style="padding:60px 0">Could not load the product.</p>'});
+</script>
+</body>
+</html>
